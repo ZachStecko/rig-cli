@@ -1,7 +1,7 @@
 {
   "name": "rig-cli",
-  "version": "3.0.0",
-  "description": "AI-assisted GitHub issue creation and PR opening. Plan to issue, branch to PR; you implement with your own tools.",
+  "version": "4.0.0",
+  "description": "Workflow distributor and verification gate runner for coding agents",
   "type": "module",
   "bin": {
     "rig": "./dist/index.js"
@@ -29,13 +29,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src/ tests/",
-    "demo-logger": "tsx demo-logger.ts"
+    "lint": "eslint src/ tests/"
   },
   "dependencies": {
     "chalk": "^5.4.1",
     "commander": "^13.1.0",
-    "ora": "^8.2.0",
     "yaml": "^2.7.0"
   },
   "devDependencies": {

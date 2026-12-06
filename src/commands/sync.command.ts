@@ -1,7 +1,8 @@
 import { readdir, readFile, writeFile } from 'fs/promises';
 import { dirname, join, relative, resolve } from 'path';
 import { fileURLToPath } from 'url';
-import { BaseCommand } from './base-command.js';
+import { Logger } from '../services/logger.service.js';
+import { ConfigManager } from '../services/config-manager.service.js';
 import { ensureDir, readFileIfExists } from '../utils/file.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -31,7 +32,13 @@ const DEFAULT_AGENT_DIRS = ['.claude/agents'];
  * SyncCommand installs or verifies the canonical workflow skills and agents
  * bundled with rig-cli into the current repository.
  */
-export class SyncCommand extends BaseCommand {
+export class SyncCommand {
+  constructor(
+    private logger: Logger,
+    private config: ConfigManager,
+    private projectRoot: string = process.cwd()
+  ) {}
+
   async execute(options: SyncOptions = {}): Promise<void> {
     const syncConfig = this.config.get().sync ?? {};
     const templatesDir = options.templatesDir ?? resolve(__dirname, '../templates');
