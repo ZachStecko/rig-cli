@@ -15,9 +15,9 @@ describe('CLI entry point', () => {
     expect(out).toContain('GitHub issue filing and PR opening for coding agents');
   });
 
-  it('--help lists exactly the four commands', () => {
+  it('--help lists the registered commands', () => {
     const out = execSync('npx tsx src/index.ts --help', { cwd: ROOT, encoding: 'utf-8' });
-    for (const cmd of ['create-issue', 'story', 'pr', 'setup-labels']) {
+    for (const cmd of ['create-issue', 'story', 'pr', 'setup-labels', 'sync', 'check']) {
       expect(out).toContain(cmd);
     }
     for (const cmd of ['ship', 'implement', 'rollback', 'queue', 'bootstrap', 'review']) {

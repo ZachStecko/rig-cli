@@ -22,6 +22,8 @@ import { SetupLabelsCommand } from './commands/setup-labels.command.js';
 import { StoryCommand } from './commands/story.command.js';
 import { GrabCommand } from './commands/grab.command.js';
 import { BranchCommand } from './commands/branch.command.js';
+import { SyncCommand } from './commands/sync.command.js';
+import { CheckCommand } from './commands/check.command.js';
 
 // Read version from package.json
 const __filename = fileURLToPath(import.meta.url);
@@ -126,6 +128,34 @@ program
     await loadConfig();
     const setupLabelsCommand = new SetupLabelsCommand(logger, config, git, github, guard, projectRoot);
     await setupLabelsCommand.execute();
+  });
+
+// Register sync command
+program
+  .command('sync')
+  .description('Install or verify canonical workflow skills and agents in this repo')
+  .option('--check', 'Exit non-zero if any synced file is missing or outdated')
+  .option('--dry-run', 'Preview files that would be created or updated')
+  .action(async (options: { check?: boolean; dryRun?: boolean }) => {
+    await loadConfig();
+    const syncCommand = new SyncCommand(logger, config, git, github, guard, projectRoot);
+    await syncCommand.execute(options);
+  });
+
+// Register check command
+program
+  .command('check')
+  .description('Run verification gates configured in .rig.yml')
+  .option(
+    '--gate <name>',
+    'Run only the named gate (repeatable)',
+    (value: string, previous: string[]) => [...previous, value],
+    [] as string[]
+  )
+  .action(async (options: { gate?: string[] }) => {
+    await loadConfig();
+    const checkCommand = new CheckCommand(logger, config, git, github, guard, projectRoot);
+    await checkCommand.execute(options);
   });
 
 // parseAsync so async command actions are awaited; without this, thrown
