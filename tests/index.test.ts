@@ -12,15 +12,15 @@ describe('CLI entry point', () => {
 
   it('--help prints description', () => {
     const out = execSync('npx tsx src/index.ts --help', { cwd: ROOT, encoding: 'utf-8' });
-    expect(out).toContain('GitHub issue filing and PR opening for coding agents');
+    expect(out).toContain('Workflow distributor and verification gate runner for coding agents');
   });
 
-  it('--help lists the registered commands', () => {
+  it('--help lists only sync and check commands', () => {
     const out = execSync('npx tsx src/index.ts --help', { cwd: ROOT, encoding: 'utf-8' });
-    for (const cmd of ['create-issue', 'story', 'pr', 'setup-labels', 'sync', 'check']) {
+    for (const cmd of ['sync', 'check']) {
       expect(out).toContain(cmd);
     }
-    for (const cmd of ['ship', 'implement', 'rollback', 'queue', 'bootstrap', 'review']) {
+    for (const cmd of ['create-issue', 'story', 'pr', 'setup-labels', 'grab', 'branch']) {
       expect(out).not.toMatch(new RegExp(`^\\s+${cmd}\\b`, 'm'));
     }
   });

@@ -5,26 +5,19 @@ import { join } from 'path';
 import { SyncCommand } from '../../src/commands/sync.command.js';
 import { Logger } from '../../src/services/logger.service.js';
 import { ConfigManager } from '../../src/services/config-manager.service.js';
-import { GitService } from '../../src/services/git.service.js';
-import { GitHubService } from '../../src/services/github.service.js';
-import { GuardService } from '../../src/services/guard.service.js';
 import { RigConfig } from '../../src/types/config.types.js';
 
 describe('SyncCommand', () => {
   let tempRoot: string;
   let mockLogger: Logger;
-  let mockConfig: ConfigManager;
-  let mockGit: GitService;
-  let mockGitHub: GitHubService;
-  let mockGuard: GuardService;
 
   const createCommand = (configValue: Partial<RigConfig> = {}) => {
-    mockConfig = {
+    const mockConfig = {
       load: vi.fn(),
       get: vi.fn().mockReturnValue({ git: {}, ...configValue }),
     } as unknown as ConfigManager;
 
-    return new SyncCommand(mockLogger, mockConfig, mockGit, mockGitHub, mockGuard, tempRoot);
+    return new SyncCommand(mockLogger, mockConfig, tempRoot);
   };
 
   beforeEach(async () => {
@@ -36,11 +29,8 @@ describe('SyncCommand', () => {
       warn: vi.fn(),
       error: vi.fn(),
       dim: vi.fn(),
-      step: vi.fn(),
+      debug: vi.fn(),
     } as unknown as Logger;
-    mockGit = {} as GitService;
-    mockGitHub = {} as GitHubService;
-    mockGuard = {} as GuardService;
   });
 
   afterEach(async () => {
@@ -58,7 +48,7 @@ describe('SyncCommand', () => {
     const verifier = await readFile(join(tempRoot, '.claude/agents/verifier.md'), 'utf-8');
 
     expect(claudeSkill).toContain('# house-style');
-    expect(agentsSkill).toContain('Never hard');
+    expect(agentsSkill).toContain('Never hard-wrap');
     expect(reviewer).toContain('name: code-reviewer');
     expect(verifier).toContain('name: verifier');
   });

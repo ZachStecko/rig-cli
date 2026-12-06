@@ -52,13 +52,13 @@ Closes #<issue>
 
 ## Filing
 
-Draft the body to a temp file (e.g. `/tmp/pr-body.md`), then run:
+Draft the body to a temp file (e.g. `/tmp/pr-body.md`), then open or update the PR with `gh`:
 
 ```bash
-rig pr --body-file /tmp/pr-body.md
+gh pr create --title "<title>" --body-file /tmp/pr-body.md
 ```
 
-If updating an existing PR directly:
+If updating an existing PR:
 
 ```bash
 gh pr edit <number> --body-file /tmp/pr-body.md

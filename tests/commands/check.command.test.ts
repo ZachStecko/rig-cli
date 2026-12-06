@@ -2,9 +2,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { CheckCommand } from '../../src/commands/check.command.js';
 import { Logger } from '../../src/services/logger.service.js';
 import { ConfigManager } from '../../src/services/config-manager.service.js';
-import { GitService } from '../../src/services/git.service.js';
-import { GitHubService } from '../../src/services/github.service.js';
-import { GuardService } from '../../src/services/guard.service.js';
 import { RigConfig } from '../../src/types/config.types.js';
 import * as shell from '../../src/utils/shell.js';
 
@@ -14,9 +11,6 @@ vi.mock('../../src/utils/shell.js', () => ({
 
 describe('CheckCommand', () => {
   let mockLogger: Logger;
-  let mockGit: GitService;
-  let mockGitHub: GitHubService;
-  let mockGuard: GuardService;
 
   const createCommand = (configValue: Partial<RigConfig> = {}) => {
     const mockConfig = {
@@ -24,7 +18,7 @@ describe('CheckCommand', () => {
       get: vi.fn().mockReturnValue({ git: {}, ...configValue }),
     } as unknown as ConfigManager;
 
-    return new CheckCommand(mockLogger, mockConfig, mockGit, mockGitHub, mockGuard, '/test/project');
+    return new CheckCommand(mockLogger, mockConfig, '/test/project');
   };
 
   beforeEach(() => {
@@ -35,11 +29,8 @@ describe('CheckCommand', () => {
       warn: vi.fn(),
       error: vi.fn(),
       dim: vi.fn(),
-      step: vi.fn(),
+      debug: vi.fn(),
     } as unknown as Logger;
-    mockGit = {} as GitService;
-    mockGitHub = {} as GitHubService;
-    mockGuard = {} as GuardService;
   });
 
   afterEach(() => {

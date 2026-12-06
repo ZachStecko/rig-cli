@@ -1,4 +1,5 @@
-import { BaseCommand } from './base-command.js';
+import { Logger } from '../services/logger.service.js';
+import { ConfigManager } from '../services/config-manager.service.js';
 import { exec } from '../utils/shell.js';
 import { GateConfig } from '../types/config.types.js';
 
@@ -10,7 +11,13 @@ export interface CheckOptions {
 /**
  * CheckCommand executes the verification gates configured under `gates:` in `.rig.yml`.
  */
-export class CheckCommand extends BaseCommand {
+export class CheckCommand {
+  constructor(
+    private logger: Logger,
+    private config: ConfigManager,
+    private projectRoot: string = process.cwd()
+  ) {}
+
   async execute(options: CheckOptions = {}): Promise<void> {
     const gates = this.config.get().gates ?? [];
 

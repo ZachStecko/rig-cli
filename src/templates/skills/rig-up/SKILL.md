@@ -53,11 +53,10 @@ steps and report.
 3. **File the issue.**
 
    ```bash
-   rig create-issue --file <scratch-file> --yes
+   gh issue create --title "<title>" --body-file <scratch-file>
    ```
 
-   Capture the issue number from the output. `--yes` is correct here:
-   Zach invoked the skill, so the issue is pre-approved.
+   Capture the issue number from the output.
 
 4. **Write the number into the plan.** Replace `Unfiled` with `#NN`
    in the ticket header (`### #NN — <title>`), in its Quick checklist
@@ -70,20 +69,21 @@ steps and report.
 5. **Cut the branch.**
 
    ```bash
-   rig branch <NN>
+   git switch -c feat/issue-<NN>-<slug>
+   git push -u origin HEAD
    ```
 
-   rig names and pushes the branch. Never hand-name it.
+   Use `fix/` for bug tickets and `feat/` for features.
 
 6. **Copy the issue for Zach.**
 
    ```bash
-   rig grab <NN>
+   gh issue view <NN> | pbcopy
    ```
 
-   The rig-cli skill says `rig grab` is for humans, not you — this skill
-   is the exception. The clipboard copy IS the deliverable: Zach
-   pastes it into his own coding agent.
+   The clipboard copy IS the deliverable: Zach pastes it into his own
+   coding agent. If `pbcopy` is unavailable, print the output of
+   `gh issue view <NN>` directly.
 
 7. **Report and stop.** Give four lines: issue URL, branch name, plan
    doc annotation, and "issue is on your clipboard." Remind Zach the

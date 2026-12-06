@@ -13,8 +13,8 @@ description: >
 # rig
 
 `/rig <N>` takes GitHub issue `<N>` from "not started" to "PR open".
-This skill owns the order of work. The `rig-cli` skill has the CLI
-details; `atomic-commits`, `pr-body`, and `plan-html` own their steps.
+This skill owns the order of work. `atomic-commits`, `pr-body`, and
+`plan-html` own their steps. `rig check` runs the repo's gates.
 
 If `/rig` has no issue number, use the `issue-<N>` segment of the
 current branch name. If the branch name has no number, ask for one.
@@ -56,18 +56,19 @@ in the PR body.
    If `--ff-only` fails, local `<base>` has commits that origin does
    not have. Stop. Do not merge or reset.
 
-3. **Cut or reuse the issue branch.**
+3. **Cut or reuse the issue branch.** Name it `<type>/issue-<N>-<slug>`
+   (`feat` or `fix`, lowercase kebab-case from the issue title). If a
+   branch for `issue-<N>` already exists, switch to it and fast-forward
+   onto `<base>`:
 
    ```bash
-   rig branch <N>
-   git merge --ff-only <base>
+   git switch -c feat/issue-<N>-<slug>
+   git push -u origin HEAD
    ```
 
-   rig names the branch and pushes it. Never name it by hand. If the
-   branch exists (`rig-up` staged it), rig switches to it, and the
-   merge brings it up to the base you pulled. If the merge fails, the
-   branch has its own commits. Keep them, continue on that base, and
-   say so in the PR body.
+   If reusing an existing branch and `git merge --ff-only <base>` fails,
+   the branch has its own commits. Keep them, continue on that base,
+   and say so in the PR body.
 
 ## Phase 2 — Plan (no stop)
 
@@ -141,13 +142,15 @@ is fixed or rejected with a reason. Continue only on a pass.
 
 10. **Open the PR.** Load `pr-body`. Draft the body from the diff into
     a scratchpad file. The body starts with `Closes #<N>` and has no
-    AI attribution. Put the manual verification runbook from step 4
-    in its "Verification" section, updated to match the final code.
-    Then run:
+    AI attribution. Push the branch, then open or update the PR:
 
     ```bash
-    rig pr --body-file <scratchpad>/pr-body.md
+    git push -u origin HEAD
+    gh pr create --title "<title>" --body-file <scratchpad>/pr-body.md
     ```
+
+    If a PR already exists for this branch, run
+    `gh pr edit --body-file <scratchpad>/pr-body.md`.
 
 11. **Report** in this shape:
 
@@ -178,10 +181,10 @@ before one PR to `<base>`. The issue branch starts at the tip of
 | Step | With `--base <branch>` |
 | --- | --- |
 | 2 | Do not switch to `<base>`. Do not pull it. Run `git fetch origin <branch>`. If the fetch fails, `<branch>` is not on origin. Stop, and ask to push it. |
-| 3 | Run `rig branch <N>`. If `git rev-list --count origin/<base>..HEAD` prints 0, run `git reset --keep origin/<branch>`, then `git push --force-with-lease origin HEAD`. If the count is more than 0, run `git merge --ff-only origin/<branch>`. |
+| 3 | Cut `<type>/issue-<N>-<slug>` directly from `origin/<branch>` (`git switch -c <type>/issue-<N>-<slug> origin/<branch>`), then `git push -u origin HEAD`. If the branch already exists, switch to it and run `git merge --ff-only origin/<branch>`. |
 | 6 | To confirm that a gate failure is not from this diff, compare with `origin/<branch>`, not `<base>`. |
 | 7 | Point the reviewer at `git diff origin/<branch>`. |
-| 10 | After `rig pr`, run `gh pr edit --base <branch>`. |
+| 10 | Pass `--base <branch>` to `gh pr create` (or run `gh pr edit --base <branch>`). |
 
 GitHub closes an issue only when its PR merges into the default branch.
 The PR from `<branch>` to `<base>` must list `Closes #<N>` for each
