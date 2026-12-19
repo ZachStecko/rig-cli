@@ -34,8 +34,8 @@ steps and report.
 2. **Draft the issue file.** Write the issue body to a scratch file.
    `gh` files it word for word, so you write the final text. The body
    has no title line: `gh` takes the title from `--title` (the plan
-   title word for word, with no ticket code). The body has the three
-   sections below, in this order. All three are required.
+   title word for word, with no ticket code). The body has the four
+   sections below, in this order. All four are required.
    Follow the `plan-html` "Ids" rules in the body too: name other
    tickets as `#<N>`, state decisions as `Decided: <sentence>`, and use
    no letter-number codes, step numbers, or time estimates.
@@ -49,6 +49,14 @@ steps and report.
    - `## Acceptance Criteria` — the Accept content as binary
      pass/fail outcomes, plus the Docs deliverables
      (e.g. `docs/architecture/data-access.md`), stated as part of done.
+   - `## Verification` — the runbook: the test the finished work must
+     pass. Write it now, from the Accept content, before any code
+     exists. Use numbered steps, each with one action and its expected
+     outcome. Test what a user or an API client can observe (a status
+     code, a JSON key, text on a page, a database row), so any correct
+     solution passes. Include at least one step for the unhappy path.
+     The `verifier` agent runs these steps against the app. The
+     session that writes the code must not change them.
 
 3. **File the issue.**
 

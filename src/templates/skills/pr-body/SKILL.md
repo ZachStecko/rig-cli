@@ -34,6 +34,10 @@ Closes #<issue>
 - **After:** <passing test output, command output, or screenshot>
 - **Verify:** `<exact command>` -> <expected result>
 
+## Open decisions
+
+- <a choice the human may reverse, or a runbook step you say is wrong, with evidence — omit this section if there is none>
+
 ## Merge danger
 
 - **Door:** `two-way` or `one-way` — <one short phrase why>
@@ -49,6 +53,7 @@ Closes #<issue>
 5. **State the door and blast radius honestly.** A `two-way` door is cheap to revert. A `one-way` door (destructive DB migration, deleted data, public API removal, external side effects) is not. Slow the reviewer down on one-way doors.
 6. **Never hard-wrap.** GitHub reflows markdown. Write each paragraph and each list item on one single line.
 7. **No AI attribution.** Never add "Generated with ...", session links, or `Co-Authored-By` trailers.
+8. **The runbook stays in the issue.** The issue's `## Verification` section is the test, and it was written before the code. Do not copy, shorten, or change its steps in the PR body. **Verify** is one quick command for the human, not the runbook.
 
 ## Filing
 
