@@ -1,5 +1,5 @@
 import { readdir, readFile, writeFile } from 'fs/promises';
-import { dirname, join, relative, resolve } from 'path';
+import { dirname, join, parse, relative, resolve, sep } from 'path';
 import { fileURLToPath } from 'url';
 import { Logger } from '../services/logger.service.js';
 import { ConfigManager } from '../services/config-manager.service.js';
@@ -26,7 +26,7 @@ interface SyncFilePlan {
 }
 
 const DEFAULT_SKILL_DIRS = ['.claude/skills', '.agents/skills'];
-const DEFAULT_AGENT_DIRS = ['.claude/agents'];
+const DEFAULT_AGENT_DIRS = ['.claude/agents', '.codex/agents'];
 
 /**
  * SyncCommand installs or verifies the canonical workflow skills and agents
@@ -64,13 +64,19 @@ export class SyncCommand {
 
     const agentsRoot = join(templatesDir, 'agents');
     const agentFiles = await this.listFiles(agentsRoot);
-    const selectedAgents = this.filterAgentFiles(agentFiles, syncConfig.agents);
-
+    const targets = agentDirs.map((dir) => {
+      const path = resolve(this.projectRoot, dir);
+      const codex = path.endsWith(`${sep}${join('.codex', 'agents')}`);
+      return { path, extension: codex ? '.toml' : '.md' };
+    });
+    const available = agentFiles.filter(
+      (file) => targets.length === 0 || targets.some((target) => file.endsWith(target.extension))
+    );
+    const selectedAgents = this.filterByAllowlist(available, syncConfig.agents, 'agent');
     for (const agentFile of selectedAgents) {
-      const sourcePath = join(agentsRoot, agentFile);
-      for (const targetBase of agentDirs) {
-        const targetPath = resolve(this.projectRoot, targetBase, agentFile);
-        plans.push(await this.planFile(sourcePath, targetPath));
+      for (const target of targets) {
+        if (!agentFile.endsWith(target.extension)) continue;
+        plans.push(await this.planFile(join(agentsRoot, agentFile), join(target.path, agentFile)));
       }
     }
 
@@ -178,31 +184,17 @@ export class SyncCommand {
     return results;
   }
 
-  private filterByAllowlist(available: string[], allowlist: string[] | undefined, kind: string): string[] {
+  private filterByAllowlist(available: string[], allowlist: string[] | undefined, kind: 'skill' | 'agent'): string[] {
     if (!allowlist || allowlist.length === 0) {
       return available;
     }
-    const availableSet = new Set(available);
+    const matches = (entry: string, name: string) =>
+      entry === name || (kind === 'agent' && parse(entry).name === name);
     for (const name of allowlist) {
-      if (!availableSet.has(name)) {
+      if (!available.some((entry) => matches(entry, name))) {
         throw new Error(`Unknown ${kind} '${name}' in .rig.yml sync config. Available: ${available.join(', ')}`);
       }
     }
-    const allowed = new Set(allowlist);
-    return available.filter((name) => allowed.has(name));
-  }
-
-  private filterAgentFiles(available: string[], allowlist: string[] | undefined): string[] {
-    if (!allowlist || allowlist.length === 0) {
-      return available;
-    }
-    const normalized = new Set(allowlist.map((name) => (name.endsWith('.md') ? name : `${name}.md`)));
-    const availableSet = new Set(available);
-    for (const file of normalized) {
-      if (!availableSet.has(file)) {
-        throw new Error(`Unknown agent '${file}' in .rig.yml sync config. Available: ${available.join(', ')}`);
-      }
-    }
-    return available.filter((file) => normalized.has(file));
+    return available.filter((entry) => allowlist.some((name) => matches(entry, name)));
   }
 }

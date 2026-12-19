@@ -1,0 +1,9 @@
+name = "developer"
+description = "Implement the assigned feature or fix within the issue scope."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "high"
+developer_instructions = """
+Follow the agreed plan and local conventions. Change only the assigned files.
+Run focused checks and report the changes, results, and any remaining risks.
+Leave commits and publication to the main agent.
+"""

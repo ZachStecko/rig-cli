@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { mkdtemp, rm, readFile, writeFile, mkdir } from 'fs/promises';
+import { mkdtemp, rm, readdir, readFile, writeFile, mkdir } from 'fs/promises';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { SyncCommand } from '../../src/commands/sync.command.js';
@@ -48,21 +48,48 @@ describe('SyncCommand', () => {
     const verifier = await readFile(join(tempRoot, '.claude/agents/verifier.md'), 'utf-8');
 
     expect(claudeSkill).toContain('# house-style');
-    expect(agentsSkill).toContain('Never hard-wrap');
+    expect(agentsSkill).toContain('## Verification');
+    expect(agentsSkill).toContain('## Open decisions');
     expect(reviewer).toContain('name: code-reviewer');
     expect(verifier).toContain('name: verifier');
   });
 
-  it('passes --check after sync and fails --check on drift', async () => {
-    const command = createCommand();
+  it('keeps Codex roles and Claude agents in their respective formats', async () => {
+    await createCommand().execute();
+    const roles = ['code-reviewer', 'developer', 'explorer', 'planner', 'pr-writer', 'tester', 'ui-reviewer'];
+    const codex = join(tempRoot, '.codex/agents');
+    expect((await readdir(codex)).sort()).toEqual(roles.map((role) => `${role}.toml`));
+    expect((await readdir(join(tempRoot, '.claude/agents'))).sort()).toEqual(['code-reviewer.md', 'verifier.md']);
+    const skill = await readFile(join(tempRoot, '.agents/skills/rig/SKILL.md'), 'utf-8');
+    for (const role of roles) {
+      const content = await readFile(join(codex, `${role}.toml`), 'utf-8');
+      expect(content).toContain(`name = "${role}"`);
+      expect(skill).toContain('`' + role + '`');
+    }
+    expect(skill).not.toContain('--local');
+  });
+
+  it.each(['.claude/agents/code-reviewer.md', '.codex/agents/code-reviewer.toml'])(
+    'detects drift in %s without overwriting it',
+    async (file) => {
+      const command = createCommand();
+      await command.execute();
+      await command.execute({ check: true });
+
+      const target = join(tempRoot, file);
+      await writeFile(target, 'drifted content', 'utf-8');
+      await expect(command.execute({ check: true })).rejects.toThrow('Workflow drift detected');
+      expect(await readFile(target, 'utf-8')).toBe('drifted content');
+      await command.execute();
+      await command.execute({ check: true });
+    }
+  );
+
+  it('allows projects to disable agent installation while keeping an allowlist', async () => {
+    const command = createCommand({ sync: { agentDirs: [], agents: ['code-reviewer'] } });
     await command.execute();
-
-    await expect(command.execute({ check: true })).resolves.toBeUndefined();
-
-    const target = join(tempRoot, '.claude/agents/code-reviewer.md');
-    await writeFile(target, 'drifted content', 'utf-8');
-
-    await expect(command.execute({ check: true })).rejects.toThrow('Workflow drift detected');
+    expect(await readdir(join(tempRoot, '.claude'))).toEqual(['skills']);
+    await expect(readdir(join(tempRoot, '.codex'))).rejects.toMatchObject({ code: 'ENOENT' });
   });
 
   it('does not write files during --dry-run', async () => {
@@ -70,6 +97,8 @@ describe('SyncCommand', () => {
     await command.execute({ dryRun: true });
 
     await expect(readFile(join(tempRoot, '.claude/agents/code-reviewer.md'), 'utf-8')).rejects.toThrow();
+    await expect(readdir(join(tempRoot, '.codex'))).rejects.toMatchObject({ code: 'ENOENT' });
+    expect(mockLogger.info).toHaveBeenCalledWith(`would create: ${join('.codex', 'agents', 'developer.toml')}`);
   });
 
   it('respects skill and agent allowlists in .rig.yml', async () => {
@@ -86,6 +115,26 @@ describe('SyncCommand', () => {
     expect(style).toContain('house-style');
     await expect(readFile(join(tempRoot, '.claude/skills/pr-body/SKILL.md'), 'utf-8')).rejects.toThrow();
     await expect(readFile(join(tempRoot, '.claude/agents/verifier.md'), 'utf-8')).rejects.toThrow();
+    expect(await readdir(join(tempRoot, '.claude/agents'))).toEqual(['code-reviewer.md']);
+    expect(await readdir(join(tempRoot, '.codex/agents'))).toEqual(['code-reviewer.toml']);
+  });
+
+  it('selects individual formats by filename and respects custom destinations', async () => {
+    await createCommand({
+      sync: {
+        agentDirs: ['custom', 'nested/.codex/agents/'],
+        agents: ['code-reviewer.md', 'tester.toml'],
+      },
+    }).execute();
+    expect(await readdir(join(tempRoot, 'custom'))).toEqual(['code-reviewer.md']);
+    expect(await readdir(join(tempRoot, 'nested/.codex/agents'))).toEqual(['tester.toml']);
+    await expect(readdir(join(tempRoot, '.codex'))).rejects.toMatchObject({ code: 'ENOENT' });
+  });
+
+  it('rejects agents unavailable in the selected directories before writing', async () => {
+    const command = createCommand({ sync: { agentDirs: ['.claude/agents'], agents: ['developer'] } });
+    await expect(command.execute()).rejects.toThrow("Unknown agent 'developer'");
+    expect(await readdir(tempRoot)).toEqual([]);
   });
 
   it('throws on unknown skill in allowlist', async () => {
