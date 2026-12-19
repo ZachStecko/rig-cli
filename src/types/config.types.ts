@@ -22,11 +22,11 @@ export interface GateConfig {
 export interface SyncConfig {
   /** Target directories for skills (default: ['.claude/skills', '.agents/skills']) */
   skillDirs?: string[];
-  /** Target directories for agents (default: ['.claude/agents']) */
+  /** .codex/agents receives TOML. Other targets receive Markdown. */
   agentDirs?: string[];
   /** Optional subset of bundled skill names to sync */
   skills?: string[];
-  /** Optional subset of bundled agent names to sync */
+  /** Agent names select all matching formats. Filenames select one format. */
   agents?: string[];
 }
 

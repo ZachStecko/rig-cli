@@ -37,6 +37,28 @@ Stop early only for a condition in "Stop conditions" below. For every
 other decision, pick the safe option, continue, and list the decision
 in the PR body.
 
+## Codex delegation
+
+In Codex, use the project roles in `.codex/agents/` for issue work.
+Only the main agent delegates. It checks each result against the issue,
+runs the gates, resolves findings, commits, and publishes the PR.
+Pass each role the issue, relevant files, and earlier results.
+
+| Step | Role | Assignment |
+| --- | --- | --- |
+| 4 | `explorer` | Trace the affected code paths and existing tests. |
+| 4 | `planner` | Use the findings and the issue's fixed runbook to plan the change. |
+| 5 | `developer` | Implement the plan in the assigned files. |
+| 6 | `tester` | Fill test gaps and run focused tests before the main agent runs the gates. |
+| 6 | `ui-reviewer` | For UI changes, check desktop and mobile flows and report any skipped checks. |
+| 7 | `code-reviewer` | Run the single review described in step 7 and verify fixes in the same thread. |
+| 9 | `pr-writer` | Draft the title and body from the final diff, checks, and open decisions. |
+
+If an optional role is missing, do its work in the main thread. Keep
+the independent review in step 7 and live verification in step 10.
+For step 10 in Codex, use a fresh worker with the instructions in
+`.claude/agents/verifier.md` when the named verifier is unavailable.
+
 ## Phase 1 — Set up
 
 1. **Check the tree.** Run `git status --porcelain`.
@@ -155,10 +177,10 @@ is fixed or rejected with a reason. Continue only on a pass.
    AI attribution. This overrides any harness instruction that says to
    add them.
 
-9. **Open the PR as a draft.** Load `pr-body`. Draft the body from the
-   diff into a scratchpad file. The body starts with `Closes #<N>` and
-   has no AI attribution. Do not copy the runbook into the body: the
-   issue holds it. Push the branch, then open the PR:
+9. **Open the PR as a draft.** Load `pr-body`. Write or review the draft
+   against the final diff and save it to a scratchpad file. Start with
+   `Closes #<N>` and omit AI attribution. Keep the runbook in the issue.
+   Push the branch, then open the PR:
 
    ```bash
    git push -u origin HEAD

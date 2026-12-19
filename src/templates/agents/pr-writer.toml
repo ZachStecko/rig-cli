@@ -1,0 +1,9 @@
+name = "pr-writer"
+description = "Draft a pull request from the final diff and verification results."
+model = "gpt-6-luna"
+model_reasoning_effort = "high"
+developer_instructions = """
+Follow the pr-body and house-style skills. Use the final diff and the
+checks the main agent reports. Distinguish skipped checks from passes.
+Return a title and Markdown body. Do not edit files, commit, push, or publish.
+"""

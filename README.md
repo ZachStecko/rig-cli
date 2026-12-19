@@ -16,7 +16,13 @@ npm install -g rig-cli
 
 ### `rig sync`
 
-Install or verify the canonical skills (`house-style`, `pr-body`, `atomic-commits`, `plan-html`, `rig`, `rig-up`, `socratic-tutor`) and review agents (`code-reviewer`, `verifier`) into `.claude/` and `.agents/`.
+Install or verify the bundled workflow files. Preview changes before syncing a repository with custom agent definitions. Sync replaces matching files.
+
+| Default destination | Installed files |
+| --- | --- |
+| `.claude/skills/` and `.agents/skills/` | `house-style`, `pr-body`, `atomic-commits`, `plan-html`, `rig`, `rig-up`, `socratic-tutor` |
+| `.claude/agents/` | Markdown for `code-reviewer` and `verifier` |
+| `.codex/agents/` | TOML for `explorer`, `planner`, `developer`, `tester`, `ui-reviewer`, `code-reviewer`, and `pr-writer` |
 
 ```bash
 rig sync            # install or update all workflow files
@@ -47,10 +53,12 @@ gates:
 
 sync:
   skillDirs: [.claude/skills, .agents/skills]
-  agentDirs: [.claude/agents]
+  agentDirs: [.claude/agents, .codex/agents]
   # skills: [house-style, pr-body]
   # agents: [code-reviewer]
 ```
+
+Setting `agentDirs` replaces the defaults. Directories ending in `.codex/agents` receive TOML. Other directories receive Markdown. In `agents`, use `code-reviewer` for both formats or a filename such as `code-reviewer.toml` for one.
 
 ## License
 
