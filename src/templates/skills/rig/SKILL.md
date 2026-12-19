@@ -6,8 +6,8 @@ description: >
   gates and the adversarial review, commit, and open the PR. The end
   state is an open PR of reviewed, fixed work for the human to test.
   Trigger on "/rig 22", "do issue 22", "work on #22", "pick up issue
-  22", or "implement issue 22". For rig CLI details only, use rig-cli.
-  To stage a plan ticket for another agent instead, use rig-up.
+  22", or "implement issue 22". To stage a plan ticket for another
+  agent instead, use rig-up.
 ---
 
 # rig
@@ -39,8 +39,8 @@ in the PR body.
 
 1. **Check the tree.** Run `git status --porcelain`.
    - Empty → continue.
-   - Only the plan doc and its HTML page, with the `→ #<N>` annotation
-     that `rig-up` left → continue. Git carries these edits across the
+   - Only the plan doc and its HTML page, with the issue number that
+     `rig-up` wrote → continue. Git carries these edits across the
      branch switches. They become the first commit in step 9.
    - Anything else → stop. Another agent may use this tree. Do not
      stash, reset, or switch branches over its work.
@@ -79,8 +79,8 @@ in the PR body.
    ```
 
    If the issue names a plan doc (`implementation-plans/*.md`,
-   `planning/features/*.md`), or a plan ticket header ends in
-   `→ #<N>`, read that ticket too. Write the plan to a scratchpad file:
+   `planning/features/*.md`), or a plan ticket header starts with
+   `#<N>`, read that ticket too. Write the plan to a scratchpad file:
    **Summary** sentence, **Work summary** bullets, **Manual verification
    runbook**. Print the Summary sentence as a one-line status note,
    then start work at once.
@@ -200,7 +200,6 @@ Use `--train` only from automated batch runners, always paired with
 | 1 | The tree must be clean. The exception for plan files does not apply in a lane worktree. If `git status --porcelain` prints anything, stop. |
 | 3 | If `git merge --ff-only origin/<branch>` fails, stop. Open no PR. |
 | 8 | Skip it. The train's final session marks every ticket of the batch in one commit. |
-| 10 | Do not list a plan ✅ mark under "Skip without loss". |
 | 11 | Write the same report to session output. |
 
 ## Stop conditions
@@ -208,8 +207,7 @@ Use `--train` only from automated batch runners, always paired with
 Stop only for these. Give the cause and the fix, and do not open a PR:
 
 - Step 1 finds a dirty tree, or `git pull --ff-only` fails in step 2.
-- With `--base`: `git fetch origin <branch>` fails in step 2, or
-  `git reset --keep` fails in step 3.
+- With `--base`: `git fetch origin <branch>` fails in step 2.
 - A gate fails in code this diff touched, and the fix is outside the
   issue scope.
 - `gh` is not authenticated. Run `gh auth login`.

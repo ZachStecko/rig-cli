@@ -31,11 +31,11 @@ steps and report.
    `gh issue list --state all --search "<title words>"`. If one exists,
    write its number into the plan (step 4) and file nothing.
 
-2. **Draft the issue file.** Write a structured issue file to a
-   scratch file — rig 3 files it verbatim, so you author the final
-   text. Format: optional `labels: [...]` front matter, one H1 title
-   (`# <title>`: the plan title word for word, with no ticket code),
-   then these required sections (rig exits nonzero if one is missing).
+2. **Draft the issue file.** Write the issue body to a scratch file.
+   `gh` files it word for word, so you write the final text. The body
+   has no title line: `gh` takes the title from `--title` (the plan
+   title word for word, with no ticket code). The body has the three
+   sections below, in this order. All three are required.
    Follow the `plan-html` "Ids" rules in the body too: name other
    tickets as `#<N>`, state decisions as `Decided: <sentence>`, and use
    no letter-number codes, step numbers, or time estimates.
@@ -102,15 +102,11 @@ issues only and leave the plan edits for later.
 
 ## Failure modes
 
-- `rig create-issue` hangs → you omitted `--file` or `--yes`. Kill it
-  and rerun with both.
-- `rig create-issue` exits nonzero naming a missing section → add the
-  named `## Problem / Motivation`, `## Implementation Details`, or
-  `## Acceptance Criteria` section and rerun.
-- `rig branch` says a branch exists → it switched to it; that is fine,
-  continue.
+- `gh issue create` fails → read the error, fix the cause, and run it
+  again. Search first (step 1), so you do not file the ticket twice.
+- The branch exists → run `git switch <branch>` and continue.
 - `gh` unauthenticated → stop and tell Zach; suggest he run
   `! gh auth login`.
-- `rig grab` fails (no clipboard in the environment) → print the issue
+- `pbcopy` fails (no clipboard in the environment) → print the issue
   body with `gh issue view <NN>` so Zach can copy it manually, and say
   that is what happened.
