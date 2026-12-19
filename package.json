@@ -1,6 +1,6 @@
 {
   "name": "rig-cli",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "Workflow distributor and verification gate runner for coding agents",
   "type": "module",
   "bin": {
